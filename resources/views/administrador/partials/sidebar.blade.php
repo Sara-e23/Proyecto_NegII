@@ -92,6 +92,21 @@ $isActive = fn($name) => request()->routeIs($name) ? 'active' : '';
             <i class="bi bi-chevron-right text-muted"></i>
         </a>
 
+        <a href="{{ route('admin.erp.recursos') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-4 mb-2 {{ $isActive('admin.erp.recursos') }}"
+            style="border:1px solid #eee;">
+            <span class="fw-semibold"><i class="bi bi-boxes me-2"></i>Recursos</span>
+            <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+
+        <a href="{{ route('admin.erp.procesos') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-4 mb-2 {{ $isActive('admin.erp.procesos') }}"
+            style="border:1px solid #eee;">
+            <span class="fw-semibold"><i class="bi bi-diagram-3 me-2"></i>Procesos</span>
+            <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+
+
         <a href="{{ route('admin.erp.estado') }}"
             class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-4 mb-2 {{ $isActive('admin.erp.estado') }}"
             style="border:1px solid #eee;">

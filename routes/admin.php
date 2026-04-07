@@ -63,6 +63,11 @@ Route::prefix('admin')
 
         // 3.2  Automatización: procesar orden
         Route::post('/erp/ordenes/{orden}/procesar', [ERPController::class, 'procesar'])->name('erp.ordenes.procesar');
+        // 3.2.1 Recursos empresariales
+        Route::get('/erp/recursos', [ERPController::class, 'recursos'])->name('erp.recursos');
+
+        // 3.2.2 Procesos internos
+        Route::get('/erp/procesos', [ERPController::class, 'procesos'])->name('erp.procesos');
 
         // 3.3  Estado / nivel ERP
         Route::get('/erp/estado', [ERPController::class, 'estadoERP'])->name('erp.estado');
