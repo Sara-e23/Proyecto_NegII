@@ -8,8 +8,10 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\CartController;
-use App\Http\Controllers\Logistica\RecursoController;
-use App\Http\Controllers\Logistica\OrdenController;
+use App\Http\Controllers\Logistica\RecursoController as LogisticaRecursoController;
+use App\Http\Controllers\Logistica\OrdenController as LogisticaOrdenController;
+use App\Http\Controllers\Logistica\DashboardController;
+use App\Http\Controllers\Logistica\ProcesoController;
 
 Route::name('public.')->group(function () {
     Route::view('/', 'cliente.index')->name('index');
@@ -55,23 +57,29 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [RegisterController::class, 'show'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->name('register.post');
 
-//Logística
 Route::middleware(['auth'])->prefix('logistica')->name('logistica.')->group(function () {
-    
-    Route::get('/dashboard', function () {
-        return view('logistica.dashboard');
-    })->name('dashboard');
 
-    Route::get('/recursos', [RecursoController::class, 'index'])->name('recursos.index');
-    // --- NUEVAS RUTAS PARA CREAR ---
-    Route::get('/recursos/crear', [RecursoController::class, 'create'])->name('recursos.create');
-    Route::post('/recursos', [RecursoController::class, 'store'])->name('recursos.store');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::put('/recursos/{recurso}', [RecursoController::class, 'update'])->name('recursos.update');
+    Route::get('/recursos', [LogisticaRecursoController::class, 'index'])->name('recursos.index');
+    Route::get('/recursos/crear', [LogisticaRecursoController::class, 'create'])->name('recursos.create');
+    Route::post('/recursos', [LogisticaRecursoController::class, 'store'])->name('recursos.store');
+    Route::put('/recursos/{recurso}', [LogisticaRecursoController::class, 'update'])->name('recursos.update');
 
-    // Rutas de Órdenes Empresariales
-    Route::get('/ordenes', [OrdenController::class, 'index'])->name('ordenes.index');
-    Route::get('/ordenes/{id}', [OrdenController::class, 'show'])->name('ordenes.show');
+    Route::get('/ordenes', [LogisticaOrdenController::class, 'index'])->name('ordenes.index');
+    Route::get('/ordenes/crear', [LogisticaOrdenController::class, 'create'])->name('ordenes.create');
+    Route::post('/ordenes', [LogisticaOrdenController::class, 'store'])->name('ordenes.store');
+    Route::get('/ordenes/{id}', [LogisticaOrdenController::class, 'show'])->name('ordenes.show');
+
+    Route::get('/procesos', [ProcesoController::class, 'index'])->name('procesos');
+
+    Route::get('/estado', function () {
+        return view('logistica.estado');
+    })->name('estado');
+
+    Route::get('/cuenta', function () {
+        return view('logistica.cuenta');
+    })->name('cuenta');
 });
 
 // ✅ SOLO AQUÍ se incluyen los demás

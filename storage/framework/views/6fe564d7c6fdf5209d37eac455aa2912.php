@@ -1,1 +1,0 @@
-<?php /**PATH C:\Users\sethv\gaterillas-main2\resources\views/cliente/layouts/app.blade.php ENDPATH**/ ?>

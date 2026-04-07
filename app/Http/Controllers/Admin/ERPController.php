@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Proceso;
+use App\Models\Recurso;
 use App\Http\Controllers\Controller;
 use App\Models\EstadoERP;
 use App\Models\MateriaPrima;
@@ -17,6 +19,58 @@ use Illuminate\Support\Facades\DB;
 
 class ERPController extends Controller
 {
+    /* ════════════════════════════════════════════════════════
+     *  3.2.1  RECURSOS EMPRESARIALES
+     *  GET  /admin/erp/recursos
+     * ════════════════════════════════════════════════════════ */
+    public function recursos()
+    {
+        $recursos = Recurso::with('usuario')
+            ->orderBy('sucursal')
+            ->orderBy('categoria')
+            ->orderBy('nombre_bien')
+            ->get();
+
+        $totales = [
+            'total'        => $recursos->count(),
+            'disponibles'  => $recursos->where('estado_actual', 'disponible')->count(),
+            'en_uso'       => $recursos->where('estado_actual', 'en uso')->count(),
+            'mantenimiento' => $recursos->where('estado_actual', 'mantenimiento')->count(),
+        ];
+
+        return view('administrador.erp.recursos', compact('recursos', 'totales'));
+    }
+
+    /* ════════════════════════════════════════════════════════
+     *  3.2.2  PROCESOS INTERNOS
+     *  GET  /admin/erp/procesos
+     * ════════════════════════════════════════════════════════ */
+    public function procesos()
+    {
+        $procesos = Proceso::with('usuario')
+            ->orderBy('sucursal')
+            ->orderByRaw("
+        CASE estado
+            WHEN 'activo' THEN 1
+            WHEN 'pendiente' THEN 2
+            WHEN 'pausado' THEN 3
+            WHEN 'completado' THEN 4
+            ELSE 5
+        END
+    ")
+            ->orderByDesc('fecha_inicio')
+            ->get();
+
+        $stats = [
+            'total'       => $procesos->count(),
+            'activos'     => $procesos->where('estado', 'activo')->count(),
+            'pendientes'  => $procesos->where('estado', 'pendiente')->count(),
+            'completados' => $procesos->where('estado', 'completado')->count(),
+        ];
+
+        return view('administrador.erp.procesos', compact('procesos', 'stats'));
+    }
+
     /* ════════════════════════════════════════════════════════
      *  3.4  DASHBOARD ERP
      *  GET  /admin/erp
@@ -76,10 +130,20 @@ class ERPController extends Controller
             ->get();
 
         return view('administrador.erp.dashboard', compact(
-            'ventasTotales', 'ordenesProcesadas', 'totalOrdenes', 'ordenesPendientes',
-            'clientesActivos', 'productosVendidos', 'inventarioTotal', 'inventarioCritico',
-            'labelsChart', 'ventasChart', 'ordenesChart',
-            'topClientes', 'estadoERP', 'ultimasOrdenes'
+            'ventasTotales',
+            'ordenesProcesadas',
+            'totalOrdenes',
+            'ordenesPendientes',
+            'clientesActivos',
+            'productosVendidos',
+            'inventarioTotal',
+            'inventarioCritico',
+            'labelsChart',
+            'ventasChart',
+            'ordenesChart',
+            'topClientes',
+            'estadoERP',
+            'ultimasOrdenes'
         ));
     }
 
@@ -119,7 +183,9 @@ class ERPController extends Controller
 
         if ($request->filled('buscar')) {
             $b = $request->buscar;
-            $query->whereHas('cliente', fn($q) =>
+            $query->whereHas(
+                'cliente',
+                fn($q) =>
                 $q->where('name', 'like', "%$b%")->orWhere('email', 'like', "%$b%")
             );
         }
@@ -227,7 +293,7 @@ class ERPController extends Controller
     public function show(OrdenEmpresarial $orden)
     {
         $esVendedor = Auth::user() && Auth::user()->hasRole('vendedor');
-        
+
         // ── 💡 NUEVA LÓGICA: Proteger la vista de otras órdenes ──
         if ($esVendedor && $orden->usuario_id !== Auth::id()) {
             abort(403, 'No tienes permiso para ver esta orden.');
@@ -307,21 +373,21 @@ class ERPController extends Controller
             foreach ($orden->items as $item) {
                 // Buscamos la variante exacta
                 $variante = \App\Models\ProductoVariante::with('producto')->find($item->producto_variante_id);
-                
+
                 if (!$variante) {
-                    continue; 
+                    continue;
                 }
 
                 // Verificamos que la variante tenga stock suficiente
                 if ($variante->stock >= $item->cantidad) {
-                    
+
                     // Descontamos el stock de la variante
                     $variante->decrement('stock', $item->cantidad);
-                    
+
                     // 5️⃣ Registrar movimiento de salida (Historial SCM)
                     // Lo vinculamos al producto padre para los reportes generales, 
                     // pero especificamos la variante en el motivo.
-                  /*  $producto = $variante->producto;
+                    /*  $producto = $variante->producto;
                     if ($producto) {
                         \DB::table('movimientos_inventario')->insert([
                             'producto_id' => $producto->id,
