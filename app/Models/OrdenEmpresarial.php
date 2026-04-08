@@ -38,12 +38,25 @@ class OrdenEmpresarial extends Model
         return $this->hasMany(OrdenEmpresarialItem::class, 'orden_id');
     }
 
+    public function factura()
+    {
+        return $this->morphOne(Factura::class, 'facturable');
+    }
+
     /* ── Helpers ────────────────────────────────── */
 
     /** Recalcula y persiste el total basado en los ítems. */
     public function recalcularTotal(): void
     {
-        $this->update(['total' => $this->items()->sum('subtotal')]);
+        $subtotal = $this->items()->sum('subtotal');
+        $iva = $subtotal * 0.16;
+        $total = $subtotal + $iva;
+
+        $this->update([
+            'subtotal' => $subtotal,
+            'iva'      => $iva,
+            'total'    => $total,
+        ]);
     }
 
     /** Color Bootstrap para badge de estado. */

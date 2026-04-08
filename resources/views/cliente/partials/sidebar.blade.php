@@ -38,6 +38,14 @@ $isActive = fn($name) => request()->routeIs($name) ? 'active' : '';
             <i class="bi bi-chevron-right text-muted"></i>
         </a>
 
+        {{-- Mis Facturas --}}
+        <a href="{{ route('cliente.facturas.index') }}"
+            class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-4 mb-2 {{ $isActive('cliente.facturas.*') }}"
+            style="border:1px solid #eee;">
+            <span class="fw-semibold"><i class="bi bi-file-earmark-pdf me-2"></i>Mis Facturas</span>
+            <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+
         {{-- Métodos de pago (mantener) --}}
         <a href="{{ route('cliente.pagos.index') }}"
             class="list-group-item list-group-item-action d-flex align-items-center justify-content-between rounded-4 mb-2 {{ $isActive('cliente.pagos.*') }}"

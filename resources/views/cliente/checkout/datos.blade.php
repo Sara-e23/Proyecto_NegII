@@ -15,9 +15,9 @@
                 </p>
             </div>
 
-            <a href="{{ route('public.carrito') }}" class="btn btn-outline-dark rounded-pill px-4">
+            <button class="btn btn-outline-dark rounded-pill px-4" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
                 <i class="bi bi-arrow-left"></i> Volver al carrito
-            </a>
+            </button>
         </div>
 
         {{-- Errores --}}
@@ -246,23 +246,22 @@
                     <div class="card-body p-4">
                         <h2 class="h5 text-uppercase mb-3" style="font-weight:900;">Resumen</h2>
 
-                        {{-- DEMO (luego lo conectamos a carrito en sesión) --}}
                         <div class="d-flex justify-content-between">
                             <span>Subtotal</span>
-                            <strong>$0.00</strong>
+                            <strong>${{ number_format($subtotal, 2) }}</strong>
                         </div>
                         <div class="d-flex justify-content-between mt-2">
+                            <span>IVA (16%)</span>
+                            <strong>${{ number_format($iva, 2) }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2 d-none" id="envio_row">
                             <span>Envío</span>
-                            <strong>$0.00</strong>
+                            <strong>Calculando...</strong>
                         </div>
                         <hr>
                         <div class="d-flex justify-content-between">
                             <span>Total</span>
-                            <strong class="fs-5">$0.00</strong>
-                        </div>
-
-                        <div class="mt-3 small text-muted">
-                            El resumen se actualizará cuando conectemos el carrito real.
+                            <strong class="fs-5">${{ number_format($total, 2) }}</strong>
                         </div>
 
                         <div class="mt-4">

@@ -144,6 +144,56 @@
         </div>
     </div>
 </div>
+
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body">
+                <div class="text-uppercase mb-2" style="font-weight:900;">Facturas del Usuario</div>
+                <div class="text-muted small mb-3">Últimas facturas generadas por compras de este cliente.</div>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Folio</th>
+                                <th>Fecha</th>
+                                <th>Total</th>
+                                <th class="text-end">Desglose</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($user->facturas as $factura)
+                            <tr>
+                                <td class="fw-bold text-primary">{{ $factura->folio }}</td>
+                                <td>{{ $factura->fecha->format('d/m/Y') }}</td>
+                                <td class="fw-semibold">$ {{ number_format($factura->total, 2) }}</td>
+                                <td class="text-end small text-muted">
+                                    Sub: $ {{ number_format($factura->subtotal, 2) }} <br>
+                                    IVA: $ {{ number_format($factura->iva, 2) }}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ route('cliente.facturas.download', $factura) }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                                        <i class="bi bi-download"></i> Ver PDF
+                                    </a>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="bi bi-file-earmark-x fs-2 d-block mb-2"></i>
+                                    El usuario no tiene facturas.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')

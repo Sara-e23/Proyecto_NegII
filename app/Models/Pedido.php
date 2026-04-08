@@ -10,6 +10,8 @@ class Pedido extends Model
         'user_id',
         'telefono',
         'direccion',
+        'subtotal',
+        'iva',
         'total',
         'propina',
         'estado',
@@ -45,5 +47,10 @@ class Pedido extends Model
     public function items()
     {
         return $this->hasMany(\App\Models\PedidoItem::class);
+    }
+
+    public function factura()
+    {
+        return $this->morphOne(Factura::class, 'facturable');
     }
 }

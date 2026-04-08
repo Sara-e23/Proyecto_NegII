@@ -17,7 +17,16 @@ class CheckoutController extends Controller
 {
     public function datos()
     {
-        return view('cliente.checkout.datos');
+        $carrito = session('carrito', []);
+        $subtotal = collect($carrito)->sum(function ($item) {
+            $precio = (float) ($item['precio'] ?? 0);
+            $cantidad = (int) ($item['cantidad'] ?? 0);
+            return $precio * $cantidad;
+        });
+        $iva = $subtotal * 0.16;
+        $total = $subtotal + $iva;
+
+        return view('cliente.checkout.datos', compact('subtotal', 'iva', 'total'));
     }
 
     public function pagar(Request $request)
@@ -123,22 +132,35 @@ class CheckoutController extends Controller
         }
 
         // ✅ total desde carrito
-        $total = collect($carrito)->sum(function ($item) {
+        $subtotal = collect($carrito)->sum(function ($item) {
             $precio = (float) ($item['precio'] ?? 0);
             $cantidad = (int) ($item['cantidad'] ?? 0);
             return $precio * $cantidad;
         });
+        $iva = $subtotal * 0.16;
+        $total = $subtotal + $iva;
 
         // ✅ crear pedido + items (transacción)
-        DB::transaction(function () use ($user, $data, $direccion, $total, $carrito) {
+        DB::transaction(function () use ($user, $data, $direccion, $subtotal, $iva, $total, $carrito) {
 
             $pedido = Pedido::create([
                 'user_id' => $user->id,
                 'telefono' => $data['telefono'],
                 'direccion' => $direccion,
+                'subtotal' => $subtotal,
+                'iva' => $iva,
                 'total' => $total,
                 'estado' => 'completado', // o "pendiente" si luego quieres flujo real de pago
                 // 'metodo_pago' => 'paypal', // solo si agregas esa columna
+            ]);
+
+            // Generar factura asociada al pedido
+            $pedido->factura()->create([
+                'user_id'  => $user->id,
+                'fecha'    => now(),
+                'subtotal' => $subtotal,
+                'iva'      => $iva,
+                'total'    => $total,
             ]);
 
             foreach ($carrito as $item) {

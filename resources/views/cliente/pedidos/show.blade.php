@@ -86,6 +86,14 @@
                     <div class="h5 mb-3" style="font-weight:900;">Resumen</div>
 
                     <div class="d-flex justify-content-between">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-bold">${{ number_format((float)($pedido->subtotal ?? $pedido->total / 1.16), 2) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span class="text-muted">IVA (16%)</span>
+                        <span class="fw-bold">${{ number_format((float)($pedido->iva ?? ($pedido->total - ($pedido->total / 1.16))), 2) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2 pt-2 border-top">
                         <span class="text-muted">Total</span>
                         <span class="fw-bold">${{ number_format((float)$pedido->total, 2) }}</span>
                     </div>

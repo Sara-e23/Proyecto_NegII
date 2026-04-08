@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\MiCuentaController;
 use App\Http\Controllers\Cliente\ClienteHistorialController;
 use App\Http\Controllers\Cliente\ClienteEstadisticasController;
 use App\Http\Controllers\Cliente\ClientePagosController;
+use App\Http\Controllers\FacturaController;
 
 /* 
 Route::prefix('cliente')
@@ -65,4 +66,9 @@ Route::prefix('cliente')
 
         Route::get('/historial', [ClienteHistorialController::class, 'index'])->name('historial');
         Route::get('/estadisticas', [ClienteEstadisticasController::class, 'index'])->name('estadisticas');
+
+        // Facturas
+        Route::get('/facturas', [FacturaController::class, 'index'])->name('facturas.index');
+        Route::get('/facturas/{factura}/descargar', [FacturaController::class, 'download'])->name('facturas.download');
+        Route::post('/facturas/{factura}/enviar', [FacturaController::class, 'sendEmail'])->name('facturas.send');
     });

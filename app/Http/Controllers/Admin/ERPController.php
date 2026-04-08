@@ -283,11 +283,22 @@ class ERPController extends Controller
                 'user_id'        => $orden->cliente_id,
                 'telefono'       => '-',
                 'direccion'      => 'ERP',
+                'subtotal'       => $orden->subtotal,
+                'iva'            => $orden->iva,
                 'total'          => $orden->total,
                 'estado'         => 'completado',
                 'metodo_pago'    => 'erp',
                 'notas_internas' => 'Generado automáticamente · Orden ERP #' . $orden->id,
                 'completado_en'  => now(),
+            ]);
+
+            // Generar factura del pedido automáticamente
+            $pedido->factura()->create([
+                'user_id'  => $orden->cliente_id,
+                'fecha'    => now(),
+                'subtotal' => $orden->subtotal,
+                'iva'      => $orden->iva,
+                'total'    => $orden->total,
             ]);
 
             // 3️⃣  Registrar items del pedido (trazabilidad en pedido_items)
