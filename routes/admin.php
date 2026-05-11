@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PedidoAdminController;
 use App\Http\Controllers\Admin\MiCuentaController;
 use App\Http\Controllers\Admin\ProveedorAdminController;
 use App\Http\Controllers\Admin\ERPController;
+use App\Http\Controllers\Admin\TicketAdminController;
 
 Route::prefix('admin')
     ->name('admin.')
@@ -67,6 +68,11 @@ Route::prefix('admin')
         // 3.3  Estado / nivel ERP
         Route::get('/erp/estado', [ERPController::class, 'estadoERP'])->name('erp.estado');
         Route::put('/erp/estado', [ERPController::class, 'updateEstadoERP'])->name('erp.estado.update');
+
+        // Atención al Cliente CRM
+        Route::get('/atencion/tickets', [TicketAdminController::class, 'index'])->name('atencion.tickets');
+        Route::get('/atencion/ticket/{id}', [TicketAdminController::class, 'show'])->name('atencion.ticket.show');
+        Route::put('/atencion/ticket/{id}/respuesta', [TicketAdminController::class, 'responder'])->name('atencion.ticket.responder');
     });
 
 Route::middleware(['auth', 'active', 'role:administrador'])

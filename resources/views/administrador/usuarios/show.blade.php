@@ -149,42 +149,52 @@
     <div class="col-12">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body">
-                <div class="text-uppercase mb-2" style="font-weight:900;">Facturas del Usuario</div>
-                <div class="text-muted small mb-3">Últimas facturas generadas por compras de este cliente.</div>
-                
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <div class="text-uppercase mb-1" style="font-weight:900;">Tickets de Atención</div>
+                        <div class="text-muted small mb-2">Historial de incidencias reportadas (CRM).</div>
+                    </div>
+                </div>
+
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Folio</th>
+                                <th>#</th>
+                                <th>Asunto</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
                                 <th>Fecha</th>
-                                <th>Total</th>
-                                <th class="text-end">Desglose</th>
-                                <th class="text-end">Acciones</th>
+                                <th class="text-end">Acción</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($user->facturas as $factura)
+                            @forelse($user->tickets()->latest()->take(5)->get() as $ticket)
                             <tr>
-                                <td class="fw-bold text-primary">{{ $factura->folio }}</td>
-                                <td>{{ $factura->fecha->format('d/m/Y') }}</td>
-                                <td class="fw-semibold">$ {{ number_format($factura->total, 2) }}</td>
-                                <td class="text-end small text-muted">
-                                    Sub: $ {{ number_format($factura->subtotal, 2) }} <br>
-                                    IVA: $ {{ number_format($factura->iva, 2) }}
+                                <td class="fw-semibold">#{{ $ticket->id }}</td>
+                                <td>{{ \Illuminate\Support\Str::limit($ticket->asunto, 50) }}</td>
+                                <td>
+                                    @if($ticket->prioridad == 'Urgente')
+                                        <span class="badge bg-danger">Urgente</span>
+                                    @else
+                                        <span class="badge bg-secondary">Normal</span>
+                                    @endif
                                 </td>
+                                <td>
+                                    @if($ticket->estado == 'Abierto')
+                                        <span class="badge bg-warning text-dark">Abierto</span>
+                                    @else
+                                        <span class="badge bg-success">Cerrado</span>
+                                    @endif
+                                </td>
+                                <td class="text-muted">{{ \Carbon\Carbon::parse($ticket->created_at)->format('d/m/Y') }}</td>
                                 <td class="text-end">
-                                    <a href="{{ route('cliente.facturas.download', $factura) }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
-                                        <i class="bi bi-download"></i> Ver PDF
-                                    </a>
+                                    <a href="{{ route('admin.atencion.ticket.show', $ticket->id) }}" class="btn btn-sm btn-outline-dark rounded-pill">Gestionar</a>
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">
-                                    <i class="bi bi-file-earmark-x fs-2 d-block mb-2"></i>
-                                    El usuario no tiene facturas.
-                                </td>
+                                <td colspan="6" class="text-muted text-center py-3">Este usuario no ha registrado tickets.</td>
                             </tr>
                             @endforelse
                         </tbody>

@@ -8,7 +8,7 @@ use App\Http\Controllers\Admin\MiCuentaController;
 use App\Http\Controllers\Cliente\ClienteHistorialController;
 use App\Http\Controllers\Cliente\ClienteEstadisticasController;
 use App\Http\Controllers\Cliente\ClientePagosController;
-use App\Http\Controllers\FacturaController;
+use App\Http\Controllers\Cliente\TicketAtencionController;
 
 /* 
 Route::prefix('cliente')
@@ -67,8 +67,9 @@ Route::prefix('cliente')
         Route::get('/historial', [ClienteHistorialController::class, 'index'])->name('historial');
         Route::get('/estadisticas', [ClienteEstadisticasController::class, 'index'])->name('estadisticas');
 
-        // Facturas
-        Route::get('/facturas', [FacturaController::class, 'index'])->name('facturas.index');
-        Route::get('/facturas/{factura}/descargar', [FacturaController::class, 'download'])->name('facturas.download');
-        Route::post('/facturas/{factura}/enviar', [FacturaController::class, 'sendEmail'])->name('facturas.send');
+        // Atención al Cliente
+        Route::get('/atencion/tickets', [TicketAtencionController::class, 'index'])->name('atencion.tickets');
+        Route::get('/atencion/ticket', [TicketAtencionController::class, 'create'])->name('atencion.ticket.create');
+        Route::post('/atencion/ticket', [TicketAtencionController::class, 'store'])->name('atencion.ticket.store');
+        Route::get('/atencion/ticket/{id}', [TicketAtencionController::class, 'show'])->name('atencion.ticket.show');
     });

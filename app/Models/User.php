@@ -64,8 +64,8 @@ class User extends Authenticatable
         return $this->hasOne(\App\Models\PaymentMethod::class)->where('is_default', true);
     }
 
-    public function facturas()
+    public function tickets()
     {
-        return $this->hasMany(\App\Models\Factura::class);
+        return $this->hasMany(\App\Models\TicketAtencion::class, 'cliente_id');
     }
 }
